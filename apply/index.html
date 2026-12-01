@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rental Application — 431 Raritan Street, Camden, NJ</title>
+  <title>Rental Application — Yoabra LLC</title>
   <style>
     :root {
       --primary: #1d4ed8;
@@ -333,11 +333,11 @@
 
   <main class="container">
     <section class="summary-card">
-      <h1>431 Raritan Street, Camden, NJ 08105</h1>
+      <h1 id="propertyHeading">431 Raritan Street, Camden, NJ 08105</h1>
       <div class="summary-meta">
         Management: <strong>Yoabra LLC</strong> &nbsp;|&nbsp; Contact: <strong>yoabrallc@gmail.com &bull; (856) 359-4714</strong>
       </div>
-      <div class="terms-grid">
+      <div class="terms-grid" id="propertyTermsGrid">
         <div><strong>Monthly Rent</strong>$1,700 (due on the 1st of each month, first month due at signing)</div>
         <div><strong>Lease Term</strong>12 Months (Residential Only)</div>
         <div><strong>Security Deposit</strong>$2,550 (1.5x rent, due at lease signing)</div>
@@ -368,10 +368,17 @@
         <input type="hidden" name="Application_Stage" id="appStageInput" value="initial" />
         <input type="hidden" name="Parent_Application_ID" id="parentIdInput" value="" />
 
-        <!-- STEP 1: APPLICANT & MOVE-IN -->
+        <!-- STEP 1: PROPERTY, APPLICANT & MOVE-IN -->
         <div class="step-panel active" data-step="1">
-          <h2>Applicant &amp; Move-In Details</h2>
-          <p class="step-desc">Each adult (18+) who will reside at the property must submit a separate application. Fields marked <span class="req">*</span> are required.</p>
+          <h2>Select Property &amp; Applicant Details</h2>
+          <p class="step-desc">Choose the property you are applying for first, then complete your details. Each adult (18+) who will reside at the property must submit a separate application. Fields marked <span class="req">*</span> are required.</p>
+
+          <div class="field">
+            <label for="propertySelect">Which House / Property Are You Applying For? <span class="req">*</span></label>
+            <select name="Selected_Property" id="propertySelect" required>
+              <option value="431 Raritan Street, Camden, NJ 08105">431 Raritan Street, Camden, NJ 08105</option>
+            </select>
+          </div>
 
           <div class="notice-box">
             <strong>Equal Housing &amp; NJ Fair Chance Policy:</strong> All applicants are evaluated using the same written criteria without discrimination based on race, creed, color, national origin, ancestry, age, marital or familial status, sex, gender identity or expression, sexual orientation, disability, or lawful source of income (including Housing Choice Vouchers / Section 8, SRAP, or TRA). Criminal history is never considered at this stage and is reviewed only after a conditional offer as permitted by New Jersey law.
@@ -720,7 +727,7 @@
               <li><strong>Accuracy:</strong> I certify that all information provided is true and complete. Materially false or incomplete statements may be grounds for denial or lease termination.</li>
               <li><strong>Verification &amp; Screening:</strong> I authorize Yoabra LLC to verify my provided information. Screening and criminal background review (only after a conditional offer under New Jersey's Fair Chance in Housing Act) follow applicable law and written criteria.</li>
               <li><strong>$0 Pre-Application Fee:</strong> Submitting this application is free.</li>
-              <li><strong>Right to Accept/Reject &amp; No Possession Until Executed:</strong> Submitting this application does not create a lease or reserve the property. Possession requires an approved application, a signed written lease, first month's rent ($1,700), full security deposit ($2,550), and renter's insurance; residential use only, tenant pays water, electric, and gas, and pets/smoking are subject to lease terms and approval.</li>
+              <li><strong>Right to Accept/Reject &amp; No Possession Until Executed:</strong> Submitting this application does not create a lease or reserve the property. Possession requires an approved application, a signed written lease, first month's rent, full security deposit, and renter's insurance; residential use only, tenant pays water, electric, and gas, and pets/smoking are subject to lease terms and approval.</li>
             </ul>
 
             <div class="check-row">
@@ -751,7 +758,7 @@
 
       <div class="success-screen" id="successScreen">
         <h2 style="color:var(--success);">Application Received</h2>
-        <p>Thank you for applying for <strong>431 Raritan Street, Camden, NJ 08105</strong>.</p>
+        <p>Thank you for applying for <strong id="successPropertyName">431 Raritan Street, Camden, NJ 08105</strong>.</p>
         <p style="color:var(--muted); font-size:0.92rem;">
           We will review your submission and follow up regarding next steps.
         </p>
@@ -762,10 +769,26 @@
 
   <script>
     (function () {
-      const DRAFT_KEY = "yoabra_apply_draft_v7";
+      const DRAFT_KEY = "yoabra_apply_draft_v8";
+      const PROPERTIES = {
+        "431 Raritan Street, Camden, NJ 08105": {
+          title: "431 Raritan Street, Camden, NJ 08105",
+          rent: "$1,700 (due on the 1st of each month, first month due at signing)",
+          leaseTerm: "12 Months (Residential Only)",
+          deposit: "$2,550 (1.5x rent, due at lease signing)",
+          utilities: "Tenant pays water, electric & gas",
+          petsSmoking: "Not permitted",
+          insurance: "Required before move-in"
+        }
+      };
+
       const form = document.getElementById("rentalForm");
       const draftStatus = document.getElementById("draftStatus");
       const clearDraftBtn = document.getElementById("clearDraftBtn");
+      const propertySelect = document.getElementById("propertySelect");
+      const propertyHeading = document.getElementById("propertyHeading");
+      const propertyTermsGrid = document.getElementById("propertyTermsGrid");
+      const successPropertyName = document.getElementById("successPropertyName");
       const occupantsContainer = document.getElementById("occupantsContainer");
       const vehiclesContainer = document.getElementById("vehiclesContainer");
       const prevResidencesContainer = document.getElementById("prevResidencesContainer");
@@ -796,6 +819,31 @@
       }
       if (hasValidRef) {
         parentIdInput.value = String(refId);
+      }
+
+      function syncPropertySummary() {
+        const selectedKey = propertySelect ? propertySelect.value : "";
+        const info = PROPERTIES[selectedKey] || {
+          title: selectedKey || "431 Raritan Street, Camden, NJ 08105",
+          rent: "Per listing terms",
+          leaseTerm: "Residential Lease",
+          deposit: "Per listing terms",
+          utilities: "Per listing terms",
+          petsSmoking: "Subject to lease approval",
+          insurance: "Required before move-in"
+        };
+
+        if (propertyHeading) propertyHeading.textContent = info.title;
+        if (successPropertyName) successPropertyName.textContent = info.title;
+        if (propertyTermsGrid) {
+          propertyTermsGrid.innerHTML =
+            '<div><strong>Monthly Rent</strong>' + info.rent + '</div>' +
+            '<div><strong>Lease Term</strong>' + info.leaseTerm + '</div>' +
+            '<div><strong>Security Deposit</strong>' + info.deposit + '</div>' +
+            '<div><strong>Utilities</strong>' + info.utilities + '</div>' +
+            '<div><strong>Pets &amp; Smoking</strong>' + info.petsSmoking + '</div>' +
+            '<div><strong>Renter\'s Insurance</strong>' + info.insurance + '</div>';
+        }
       }
 
       function syncEmploymentRequirements() {
@@ -852,6 +900,7 @@
             el.value = val;
           }
         }
+        syncPropertySummary();
         syncEmploymentRequirements();
       }
 
@@ -867,12 +916,16 @@
           const res = await fetch(`/api/apply?ref=${encodeURIComponent(refId)}`);
           const data = await res.json();
           if (res.ok && data.ok && data.reference) {
-            const combined = Object.assign({}, data.reference.answers || {}, {
-              Applicant_Full_Name: data.reference.applicant_name || "",
-              Email: data.reference.applicant_email || "",
-              Phone: data.reference.applicant_phone || "",
-              Desired_Move_In_Date: data.reference.desired_move_in || ""
-            });
+            const combined = Object.assign(
+              { Selected_Property: "431 Raritan Street, Camden, NJ 08105" },
+              data.reference.answers || {},
+              {
+                Applicant_Full_Name: data.reference.applicant_name || "",
+                Email: data.reference.applicant_email || "",
+                Phone: data.reference.applicant_phone || "",
+                Desired_Move_In_Date: data.reference.desired_move_in || ""
+              }
+            );
             applyAnswerMap(combined, true);
             saveDraft();
 
@@ -1051,6 +1104,7 @@
         try {
           const raw = localStorage.getItem(DRAFT_KEY);
           if (!raw) {
+            syncPropertySummary();
             syncEmploymentRequirements();
             return;
           }
@@ -1066,6 +1120,9 @@
 
           if (draft.values && typeof draft.values === "object") {
             applyAnswerMap(draft.values, false);
+          } else {
+            syncPropertySummary();
+            syncEmploymentRequirements();
           }
 
           if (draft.step && draft.step >= 1 && draft.step <= 5) {
@@ -1075,6 +1132,7 @@
             draftStatus.textContent = "Restored saved draft from " + draft.savedAt + ".";
           }
         } catch (err) {
+          syncPropertySummary();
           syncEmploymentRequirements();
         }
       }
@@ -1093,6 +1151,7 @@
         occupantCount = 0;
         vehicleCount = 0;
         residenceCount = 0;
+        syncPropertySummary();
         syncEmploymentRequirements();
         showStep(1, false);
         if (draftStatus) draftStatus.textContent = "Saved draft cleared.";
@@ -1158,6 +1217,9 @@
         });
       });
 
+      if (propertySelect) {
+        propertySelect.addEventListener("change", syncPropertySummary);
+      }
       if (empStatusEl) {
         empStatusEl.addEventListener("change", syncEmploymentRequirements);
       }
